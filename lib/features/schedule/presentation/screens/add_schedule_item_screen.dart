@@ -49,6 +49,12 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
   ];
 
   Future<void> saveItem() async {
+    if (titleController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Please enter a title')));
+      return;
+    }
+
     final item = ScheduleItem(
       recurring: recurring,
 
@@ -200,17 +206,18 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
 
             const SizedBox(height: 20),
 
-            if (selectedType == 'Task') ...[
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  border: OutlineInputBorder(),
-                ),
+            TextField(
+              controller: titleController,
+              decoration: const InputDecoration(
+                labelText: 'Title *',
+                hintText: 'Enter a title',
+                border: OutlineInputBorder(),
               ),
+            ),
 
-              const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
+            if (selectedType == 'Task') ...[
               TextField(
                 maxLines: 3,
                 decoration: const InputDecoration(
@@ -221,25 +228,6 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
             ],
 
             if (selectedType == 'Reminder') ...[
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Reminder Notes',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
               DropdownButtonFormField<String>(
                 initialValue: recurrenceType == 'none'
                     ? 'Never'
@@ -276,51 +264,24 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
             ],
 
             if (selectedType == 'Subscription') ...[
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Service Name',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              TextField(
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Monthly Cost',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
               DropdownButtonFormField<String>(
                 decoration: const InputDecoration(
                   labelText: 'Renewal Frequency',
                   border: OutlineInputBorder(),
                 ),
+
                 initialValue: 'Monthly',
+
                 items: const [
                   DropdownMenuItem(value: 'Monthly', child: Text('Monthly')),
                   DropdownMenuItem(value: 'Yearly', child: Text('Yearly')),
                 ],
+
                 onChanged: (_) {},
               ),
             ],
 
             if (selectedType == 'Personal Event') ...[
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
               TextField(
                 decoration: const InputDecoration(
                   labelText: 'Location',
@@ -328,17 +289,6 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
                 ),
               ),
             ],
-
-            const SizedBox(height: 16),
-
-            TextField(
-              controller: notesController,
-              maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Notes',
-                border: OutlineInputBorder(),
-              ),
-            ),
 
             const SizedBox(height: 20),
 

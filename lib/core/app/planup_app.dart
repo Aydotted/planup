@@ -24,6 +24,8 @@ import 'package:planup_fixed_new/features/settings/category_manager_screen.dart'
 import 'package:planup_fixed_new/features/habits/presentation/controllers/habit_controller.dart';
 import 'package:planup_fixed_new/features/habits/presentation/screens/habit_screen.dart';
 import 'package:planup_fixed_new/features/schedule/presentation/controllers/schedule_item_controller.dart';
+import 'package:planup_fixed_new/features/schedule/presentation/screens/upcoming_screen.dart';
+
 // Domain entities
 import 'package:planup_fixed_new/features/tasks/domain/entities/task.dart';
 
@@ -79,6 +81,7 @@ class PlanUpApp extends StatelessWidget {
           '/themeSettings': (_) => const ThemeCustomisationScreen(),
           '/smartLists': (_) => const SmartListsScreen(listType: 'today'),
           '/categoryManager': (_) => const CategoryManagerScreen(),
+          '/upcoming': (_) => const UpcomingScreen(),
         },
         initialRoute: '/home',
       ),

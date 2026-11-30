@@ -443,16 +443,41 @@ class _HomeScreenState extends State<HomeScreen>
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
-                      children: const [
-                        Icon(Icons.upcoming, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          'Upcoming (7 Days)',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.upcoming, color: Colors.white),
+
+                        const SizedBox(width: 8),
+
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Upcoming',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+
+                              Text(
+                                'Showing the next 7 days',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
+                        ),
+
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/upcoming');
+                          },
+                          child: const Text('View All'),
                         ),
                       ],
                     ),
@@ -464,7 +489,7 @@ class _HomeScreenState extends State<HomeScreen>
                     height: 115,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemCount: min(upcomingItems.length, 2),
+                      itemCount: min(upcomingItems.length, 3),
                       itemBuilder: (context, index) {
                         final item = upcomingItems[index];
 
@@ -478,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen>
                             );
                           },
                           child: Container(
-                            width: 220,
+                            width: 200,
                             margin: const EdgeInsets.only(left: 20, right: 10),
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
