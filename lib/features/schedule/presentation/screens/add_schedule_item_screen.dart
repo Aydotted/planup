@@ -39,14 +39,9 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
 
   int reminderMinutesBefore = 30;
 
-  String selectedType = 'Task';
+  String selectedType = 'Reminder';
 
-  final List<String> itemTypes = [
-    'Task',
-    'Reminder',
-    'Subscription',
-    'Personal Event',
-  ];
+  final List<String> itemTypes = ['Reminder', 'Subscription', 'Personal Event'];
 
   Future<void> saveItem() async {
     if (titleController.text.trim().isEmpty) {
@@ -120,8 +115,8 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
 
     if (widget.existingItem != null) {
       switch (widget.existingItem!.type) {
-        case ScheduleItemType.task:
-          selectedType = 'Task';
+        case ScheduleItemType.task: //Legacy support for old scheduleitem tasks
+          selectedType = 'Reminder';
           break;
 
         case ScheduleItemType.reminder:

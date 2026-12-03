@@ -1,74 +1,92 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../tasks/presentation/controllers/task_controller.dart';
+
 import '../controllers/schedule_item_controller.dart';
 import '../../domain/entities/schedule_item.dart';
+
+class UpcomingEntry {
+  final String title;
+  final DateTime dateTime;
+  final IconData icon;
+  final String type;
+
+  UpcomingEntry({
+    required this.title,
+    required this.dateTime,
+    required this.icon,
+    required this.type,
+  });
+}
 
 class UpcomingScreen extends StatelessWidget {
   const UpcomingScreen({super.key});
 
-  String _formatType(ScheduleItemType type) {
-    switch (type) {
-      case ScheduleItemType.task:
-        return 'Task';
-
-      case ScheduleItemType.reminder:
-        return 'Reminder';
-
-      case ScheduleItemType.subscription:
-        return 'Subscription';
-
-      case ScheduleItemType.personalEvent:
-        return 'Personal Event';
-    }
-  }
-
-  IconData _getIcon(ScheduleItemType type) {
-    switch (type) {
-      case ScheduleItemType.task:
-        return Icons.task;
-
-      case ScheduleItemType.reminder:
-        return Icons.notifications;
-
-      case ScheduleItemType.subscription:
-        return Icons.subscriptions;
-
-      case ScheduleItemType.personalEvent:
-        return Icons.event;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final items = context.watch<ScheduleItemController>().items.toList()
-      ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    final scheduleItems = context.watch<ScheduleItemController>().items;
+
+    final tasks = context.watch<TaskController>().tasks;
+
+    final List<UpcomingEntry> entries = [];
+
+    for (final item in scheduleItems) {
+      entries.add(
+        UpcomingEntry(
+          title: item.title,
+          dateTime: item.dateTime,
+          icon: switch (item.type) {
+            ScheduleItemType.reminder => Icons.notifications,
+            ScheduleItemType.subscription => Icons.subscriptions,
+            ScheduleItemType.personalEvent => Icons.event,
+            ScheduleItemType.task => Icons.task,
+          },
+          type: item.type.name,
+        ),
+      );
+    }
+
+    for (final task in tasks) {
+      if (task.dueDate == null || task.deleted || task.isArchived) {
+        continue;
+      }
+
+      entries.add(
+        UpcomingEntry(
+          title: task.title,
+          dateTime: task.dueDate!,
+          icon: Icons.task_alt,
+          type: 'Task',
+        ),
+      );
+    }
+
+    entries.sort((a, b) => a.dateTime.compareTo(b.dateTime));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Upcoming')),
 
-      body: items.isEmpty
+      body: entries.isEmpty
           ? const Center(child: Text('No upcoming items'))
           : ListView.builder(
               padding: const EdgeInsets.all(16),
-              itemCount: items.length,
+              itemCount: entries.length,
               itemBuilder: (context, index) {
-                final item = items[index];
+                final entry = entries[index];
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
-                    leading: Icon(_getIcon(item.type)),
+                    leading: Icon(entry.icon),
 
-                    title: Text(
-                      item.title.isEmpty ? _formatType(item.type) : item.title,
-                    ),
+                    title: Text(entry.title),
 
                     subtitle: Text(
-                      '${_formatType(item.type)} • '
-                      '${item.dateTime.day}/${item.dateTime.month}/${item.dateTime.year} • '
-                      '${item.dateTime.hour.toString().padLeft(2, '0')}:'
-                      '${item.dateTime.minute.toString().padLeft(2, '0')}',
+                      '${entry.type} • '
+                      '${entry.dateTime.day}/${entry.dateTime.month}/${entry.dateTime.year} • '
+                      '${entry.dateTime.hour.toString().padLeft(2, '0')}:'
+                      '${entry.dateTime.minute.toString().padLeft(2, '0')}',
                     ),
                   ),
                 );

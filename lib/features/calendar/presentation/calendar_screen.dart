@@ -122,6 +122,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
+  bool hasTasksOnDate(TaskController controller, DateTime day) {
+    return controller.tasksForDate(day).isNotEmpty;
+  }
+
+  bool hasScheduleItemsOnDate(List<ScheduleItem> items, DateTime day) {
+    return items.any((item) {
+      return item.dateTime.year == day.year &&
+          item.dateTime.month == day.month &&
+          item.dateTime.day == day.day;
+    });
+  }
+
   Future<void> _showAddMenu(DateTime selectedDay) async {
     showModalBottomSheet(
       context: context,
@@ -216,7 +228,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
             calendarBuilders: CalendarBuilders<Shift>(
               markerBuilder: (context, day, events) {
-                if (events.isEmpty) {
+                final hasShift = events.isNotEmpty;
+
+                final hasTask = hasTasksOnDate(taskController, day);
+
+                final hasSchedule = hasScheduleItemsOnDate(scheduleItems, day);
+
+                if (!hasShift && !hasTask && !hasSchedule) {
                   return null;
                 }
 
@@ -228,26 +246,48 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     spacing: 2,
                     runSpacing: 2,
                     alignment: WrapAlignment.center,
-                    children: events.take(3).map((shift) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 2,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          color: getShiftColour(context, shift.shiftType),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          getShiftAbbreviation(context, shift.shiftType),
-                          style: const TextStyle(
-                            fontSize: 7,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                    children: [
+                      ...events.take(3).map((shift) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 2,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: getShiftColour(context, shift.shiftType),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            getShiftAbbreviation(context, shift.shiftType),
+                            style: const TextStyle(
+                              fontSize: 7,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        );
+                      }),
+
+                      if (hasTask)
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: Colors.green,
+                            shape: BoxShape.circle,
                           ),
                         ),
-                      );
-                    }).toList(),
+
+                      if (hasSchedule)
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: Colors.orange,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },
@@ -422,6 +462,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ),
                         title: Text(task.title),
                         subtitle: Text(task.recurrence.toUpperCase()),
+
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            '/taskDetails',
+                            arguments: task,
+                          );
+                        },
                       ),
                     ),
                   ),

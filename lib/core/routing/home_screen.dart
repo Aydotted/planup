@@ -1,9 +1,7 @@
 import 'dart:math';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:planup_fixed_new/features/calendar/presentation/controllers/calendar_controller.dart';
-import 'package:planup_fixed_new/features/shifts/domain/entities/shift.dart';
 import 'package:provider/provider.dart';
 import 'package:planup_fixed_new/features/schedule/presentation/widgets/schedule_item_details_sheet.dart';
 
@@ -122,6 +120,49 @@ class _HomeScreenState extends State<HomeScreen>
 
       return difference.inDays >= 0 && difference.inDays <= 7;
     }).toList()..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+
+    final List<Map<String, dynamic>> upcomingEntries = [];
+
+    for (final item in scheduleItems) {
+      final difference = item.dateTime.difference(now);
+
+      if (difference.inDays < 0 || difference.inDays > 7) {
+        continue;
+      }
+
+      upcomingEntries.add({
+        'title': item.title,
+        'dateTime': item.dateTime,
+        'type': item.type.name,
+        'icon': getScheduleItemIcon(item.type.name),
+        'color': getScheduleItemColor(item.type.name),
+      });
+    }
+
+    for (final task in taskProvider.activeTasks) {
+      if (task.dueDate == null) {
+        continue;
+      }
+
+      final difference = task.dueDate!.difference(now);
+
+      if (difference.inDays < 0 || difference.inDays > 7) {
+        continue;
+      }
+
+      upcomingEntries.add({
+        'title': task.title,
+        'dateTime': task.dueDate,
+        'type': 'Task',
+        'icon': Icons.task_alt,
+        'color': Colors.green,
+      });
+    }
+
+    upcomingEntries.sort(
+      (a, b) =>
+          (a['dateTime'] as DateTime).compareTo(b['dateTime'] as DateTime),
+    );
 
     // ------------------------------------------------------------
     // BUILD WEEKLY SHIFT MAP
@@ -439,7 +480,7 @@ class _HomeScreenState extends State<HomeScreen>
 
                 const SizedBox(height: 20),
 
-                if (upcomingItems.isNotEmpty) ...[
+                if (upcomingEntries.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
@@ -489,19 +530,12 @@ class _HomeScreenState extends State<HomeScreen>
                     height: 115,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemCount: min(upcomingItems.length, 3),
+                      itemCount: min(upcomingEntries.length, 3),
                       itemBuilder: (context, index) {
-                        final item = upcomingItems[index];
+                        final item = upcomingEntries[index];
 
                         return GestureDetector(
-                          onTap: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              builder: (_) =>
-                                  ScheduleItemDetailsSheet(item: item),
-                            );
-                          },
+                          onTap: () {},
                           child: Container(
                             width: 200,
                             margin: const EdgeInsets.only(left: 20, right: 10),
@@ -515,7 +549,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 Container(
                                   width: 6,
                                   decoration: BoxDecoration(
-                                    color: getScheduleItemColor(item.type.name),
+                                    color: getScheduleItemColor(item['type']),
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                 ),
@@ -530,10 +564,10 @@ class _HomeScreenState extends State<HomeScreen>
                                       Row(
                                         children: [
                                           Icon(
-                                            getScheduleItemIcon(item.type.name),
+                                            getScheduleItemIcon(item['type']),
                                             size: 18,
                                             color: getScheduleItemColor(
-                                              item.type.name,
+                                              item['type'],
                                             ),
                                           ),
 
@@ -541,7 +575,7 @@ class _HomeScreenState extends State<HomeScreen>
 
                                           Expanded(
                                             child: Text(
-                                              item.title,
+                                              item['title'],
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
@@ -555,7 +589,7 @@ class _HomeScreenState extends State<HomeScreen>
                                       const SizedBox(height: 10),
 
                                       Text(
-                                        item.type.name
+                                        item['type']
                                             .replaceAll(
                                               'personalEvent',
                                               'Personal Event',
@@ -571,7 +605,9 @@ class _HomeScreenState extends State<HomeScreen>
                                       const Spacer(),
 
                                       Text(
-                                        getFriendlyDate(item.dateTime),
+                                        '${getFriendlyDate(item['dateTime'])} • '
+                                        '${item['dateTime'].hour.toString().padLeft(2, '0')}:'
+                                        '${item['dateTime'].minute.toString().padLeft(2, '0')}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Colors.grey.shade700,
@@ -590,98 +626,6 @@ class _HomeScreenState extends State<HomeScreen>
 
                   const SizedBox(height: 20),
                 ],
-
-                // ------------------------------------------------------------
-                // TASK LIST SECTION
-                // ------------------------------------------------------------
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(20),
-                    itemCount: taskProvider.activeTasks.length,
-                    itemBuilder: (_, index) {
-                      final task = taskProvider.activeTasks[index];
-
-                      return GestureDetector(
-                        onTap: () {
-                          Navigator.pushNamed(
-                            context,
-                            '/taskDetails',
-                            arguments: task,
-                          );
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Row(
-                            children: [
-                              // Color indicator
-                              Container(
-                                width: 10,
-                                height: 50,
-                                decoration: BoxDecoration(
-                                  color: Color(task.color),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-
-                              const SizedBox(width: 16),
-
-                              // Task info
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      task.title,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-
-                                    const SizedBox(height: 6),
-
-                                    Text(
-                                      task.dueDate == null
-                                          ? "No due date"
-                                          : "Due: ${task.dueDate!.toLocal().toString().split(" ").first}",
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: Colors.grey.shade600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              // Completion toggle
-                              IconButton(
-                                icon: Icon(
-                                  task.isCompleted
-                                      ? Icons.check_circle
-                                      : Icons.radio_button_unchecked,
-                                  color: task.isCompleted
-                                      ? Colors.green
-                                      : Colors.grey.shade600,
-                                ),
-                                onPressed: () {
-                                  Provider.of<TaskController>(
-                                    context,
-                                    listen: false,
-                                  ).toggleComplete(task);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
 
                 // ------------------------------------------------------------
                 // BOTTOM NAVIGATION
