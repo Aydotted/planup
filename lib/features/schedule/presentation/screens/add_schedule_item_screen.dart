@@ -50,6 +50,68 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
       return;
     }
 
+    final proposedDateTime = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    );
+
+    final scheduleItems = context.read<ScheduleItemController>().items;
+
+    debugPrint('checking ${scheduleItems.length} schedule items');
+
+    debugPrint('CHECKING CONFLICTS');
+
+    final hasConflict = scheduleItems.any((item) {
+      debugPrint('Comparing ${item.dateTime} with $proposedDateTime');
+
+      final minutes = item.dateTime
+          .difference(proposedDateTime)
+          .inMinutes
+          .abs();
+
+      debugPrint('Difference: $minutes minutes');
+
+      return minutes <= 60;
+    });
+
+    if (hasConflict) {
+      debugPrint('CONFLICT DETECTED');
+
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Potential Clash Detected'),
+
+          content: const Text(
+            'There is already an event scheduled within 60 minutes of this time.',
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text('Cancel'),
+            ),
+
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text('Create Anyway'),
+            ),
+          ],
+        ),
+      );
+
+      if (proceed != true) {
+        return;
+      }
+    }
+
     final item = ScheduleItem(
       recurring: recurring,
 
