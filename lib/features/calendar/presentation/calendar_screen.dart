@@ -208,6 +208,36 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }).toList();
 
     final selectedDayTasks = taskController.tasksForDate(_selectedDay);
+    final List<Map<String, dynamic>> dayAgenda = [];
+
+    for (final item in selectedDayItems) {
+      dayAgenda.add({
+        'title': item.title,
+        'dateTime': item.dateTime,
+        'type': item.type.name,
+        'icon': getScheduleItemIcon(item.type),
+        'payload': item,
+      });
+    }
+
+    for (final task in selectedDayTasks) {
+      if (task.dueDate == null) {
+        continue;
+      }
+
+      dayAgenda.add({
+        'title': task.title,
+        'dateTime': task.dueDate!,
+        'type': 'Task',
+        'icon': Icons.task_alt,
+        'payload': task,
+      });
+    }
+
+    dayAgenda.sort(
+      (a, b) =>
+          (a['dateTime'] as DateTime).compareTo(b['dateTime'] as DateTime),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Calendar')),
@@ -388,11 +418,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ],
 
-                if (selectedDayItems.isNotEmpty) ...[
+                if (dayAgenda.isNotEmpty) ...[
                   const Padding(
                     padding: EdgeInsets.all(12),
                     child: Text(
-                      'Schedule Items',
+                      'Day Agenda',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -400,84 +430,47 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
 
-                  ...selectedDayItems
-                      .map(
-                        (item) => GestureDetector(
-                          onTap: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              builder: (_) =>
-                                  ScheduleItemDetailsSheet(item: item),
-                            );
-                          },
-                          child: Card(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            child: ListTile(
-                              leading: Icon(getScheduleItemIcon(item.type)),
-                              title: Text(item.title),
-                              subtitle: Text(
-                                item.type.name
-                                    .replaceAll(
-                                      'personalEvent',
-                                      'personal Evenet',
-                                    )
-                                    .replaceAll('subscription', 'Subscription')
-                                    .replaceAll('reminder', 'Reminder')
-                                    .replaceAll('task', 'Task'),
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                      .toList(),
-                ],
-
-                if (selectedDayTasks.isNotEmpty) ...[
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text(
-                      'Tasks',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-
-                  ...selectedDayTasks.map(
-                    (task) => Card(
+                  ...dayAgenda.map(
+                    (entry) => Card(
                       margin: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 4,
                       ),
                       child: ListTile(
-                        leading: Icon(
-                          task.isCompleted
-                              ? Icons.check_circle
-                              : Icons.radio_button_unchecked,
+                        leading: Icon(entry['icon']),
+
+                        title: Text(entry['title']),
+
+                        subtitle: Text(
+                          '${(entry['dateTime'] as DateTime).hour.toString().padLeft(2, '0')}:'
+                          '${(entry['dateTime'] as DateTime).minute.toString().padLeft(2, '0')}'
+                          ' • '
+                          '${entry['type']}',
                         ),
-                        title: Text(task.title),
-                        subtitle: Text(task.recurrence.toUpperCase()),
 
                         onTap: () {
-                          Navigator.pushNamed(
-                            context,
-                            '/taskDetails',
-                            arguments: task,
-                          );
+                          if (entry['type'] == 'Task') {
+                            Navigator.pushNamed(
+                              context,
+                              '/taskDetails',
+                              arguments: entry['payload'],
+                            );
+                          } else {
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) => ScheduleItemDetailsSheet(
+                                item: entry['payload'],
+                              ),
+                            );
+                          }
                         },
                       ),
                     ),
                   ),
                 ],
 
-                if (selectedDayShifts.isEmpty &&
-                    selectedDayItems.isEmpty &&
-                    selectedDayTasks.isEmpty)
+                if (selectedDayShifts.isEmpty && dayAgenda.isEmpty)
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(40),

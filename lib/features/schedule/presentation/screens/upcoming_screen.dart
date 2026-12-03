@@ -32,6 +32,9 @@ class UpcomingScreen extends StatelessWidget {
     final List<UpcomingEntry> entries = [];
 
     for (final item in scheduleItems) {
+      if (item.dateTime.isBefore(DateTime.now())) {
+        continue;
+      }
       entries.add(
         UpcomingEntry(
           title: item.title,
@@ -48,7 +51,14 @@ class UpcomingScreen extends StatelessWidget {
     }
 
     for (final task in tasks) {
-      if (task.dueDate == null || task.deleted || task.isArchived) {
+      if (task.dueDate == null) {
+        continue;
+      }
+
+      if (task.dueDate!.isBefore(DateTime.now())) {
+        continue;
+      }
+      if (task.deleted || task.isArchived) {
         continue;
       }
 

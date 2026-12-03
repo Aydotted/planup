@@ -124,13 +124,18 @@ class _HomeScreenState extends State<HomeScreen>
     final List<Map<String, dynamic>> upcomingEntries = [];
 
     for (final item in scheduleItems) {
+      if (item.dateTime.isBefore(now)) {
+        continue;
+      }
+
       final difference = item.dateTime.difference(now);
 
-      if (difference.inDays < 0 || difference.inDays > 7) {
+      if (difference.inDays > 7) {
         continue;
       }
 
       upcomingEntries.add({
+        'id': item.id,
         'title': item.title,
         'dateTime': item.dateTime,
         'type': item.type.name,
@@ -141,6 +146,10 @@ class _HomeScreenState extends State<HomeScreen>
 
     for (final task in taskProvider.activeTasks) {
       if (task.dueDate == null) {
+        continue;
+      }
+
+      if (task.dueDate!.isBefore(now)) {
         continue;
       }
 
@@ -535,7 +544,34 @@ class _HomeScreenState extends State<HomeScreen>
                         final item = upcomingEntries[index];
 
                         return GestureDetector(
-                          onTap: () {},
+                          onTap: () {
+                            final type = item['type'];
+
+                            if (type == 'Task') {
+                              final task = taskProvider.activeTasks.firstWhere(
+                                (t) => t.title == item['title'],
+                              );
+
+                              Navigator.pushNamed(
+                                context,
+                                '/taskDetails',
+                                arguments: task,
+                              );
+
+                              return;
+                            }
+
+                            final scheduleItem = scheduleItems.firstWhere(
+                              (s) => s.id == item['id'],
+                            );
+
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) =>
+                                  ScheduleItemDetailsSheet(item: scheduleItem),
+                            );
+                          },
                           child: Container(
                             width: 200,
                             margin: const EdgeInsets.only(left: 20, right: 10),
