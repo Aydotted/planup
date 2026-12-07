@@ -6,6 +6,7 @@ import '../controllers/schedule_item_controller.dart';
 import '../../domain/entities/schedule_item.dart';
 
 import '../../../../shared/services/error_logger.dart';
+import '../../../../shared/services/conflict_service.dart';
 
 class AddScheduleItemScreen extends StatefulWidget {
   final DateTime? prefilledDate;
@@ -64,18 +65,16 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
 
     debugPrint('CHECKING CONFLICTS');
 
-    final hasConflict = scheduleItems.any((item) {
-      debugPrint('Comparing ${item.dateTime} with $proposedDateTime');
+    ScheduleItem? conflictingItem;
 
-      final minutes = item.dateTime
-          .difference(proposedDateTime)
-          .inMinutes
-          .abs();
+    final result = ConflictService.checkScheduleConflict(
+      proposedDateTime,
+      scheduleItems,
+    );
 
-      debugPrint('Difference: $minutes minutes');
+    final hasConflict = result.hasConflict;
 
-      return minutes <= 60;
-    });
+    conflictingItem = result.conflictingItem;
 
     if (hasConflict) {
       debugPrint('CONFLICT DETECTED');
@@ -85,8 +84,15 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
         builder: (_) => AlertDialog(
           title: const Text('Potential Clash Detected'),
 
-          content: const Text(
-            'There is already an event scheduled within 60 minutes of this time.',
+          content: Text(
+            'Existing ${conflictingItem?.type.name}:\n'
+            '${conflictingItem?.title}\n'
+            '${conflictingItem?.dateTime.hour.toString().padLeft(2, '0')}:'
+            '${conflictingItem?.dateTime.minute.toString().padLeft(2, '0')}\n\n'
+            'New $selectedType:\n'
+            '${titleController.text.trim()}\n'
+            '${selectedTime.hour.toString().padLeft(2, '0')}:'
+            '${selectedTime.minute.toString().padLeft(2, '0')}',
           ),
 
           actions: [

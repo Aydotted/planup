@@ -11,6 +11,7 @@ import '../../../category/presentation/category_picker_screen.dart';
 
 import '../../../../shared/services/error_logger.dart';
 import '../../../../core/recurrence/recurrence_series.dart';
+import '../../../../shared/services/conflict_service.dart';
 
 class AddTaskScreen extends StatefulWidget {
   final DateTime? prefilledDate;
@@ -112,6 +113,21 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     }
 
     final now = DateTime.now();
+
+    final tasks = context.read<TaskController>().activeTasks;
+
+    if (_dueDate != null) {
+      final result = ConflictService.checkScheduleConflict(
+        _dueDate!,
+        tasks.where((t) => t.dueDate != null).toList(),
+      );
+
+      if (result.hasConflict) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Potential task conflict detected')),
+        );
+      }
+    }
 
     String? recurrenceSeriesId;
 

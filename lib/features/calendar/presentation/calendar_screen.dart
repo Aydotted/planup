@@ -210,6 +210,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final selectedDayTasks = taskController.tasksForDate(_selectedDay);
     final List<Map<String, dynamic>> dayAgenda = [];
 
+    for (final shift in selectedDayShifts) {
+      dayAgenda.add({
+        'title': shift.shiftType,
+        'dateTime': shift.startTime ?? shift.date,
+        'type': 'shift',
+        'icon': Icons.work,
+        'payload': shift,
+      });
+    }
+
     for (final item in selectedDayItems) {
       dayAgenda.add({
         'title': item.title,
@@ -374,50 +384,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Expanded(
             child: ListView(
               children: [
-                if (selectedDayShifts.isNotEmpty) ...[
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text(
-                      'Shifts',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-
-                  ...selectedDayShifts.map(
-                    (shift) => GestureDetector(
-                      onTap: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          builder: (_) => ShiftDetailsSheet(shift: shift),
-                        );
-                      },
-                      child: Card(
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: getShiftColour(
-                              context,
-                              shift.shiftType,
-                            ),
-                          ),
-                          title: Text(shift.shiftType),
-                          subtitle: Text(
-                            '${formatTime(shift.startTime)} - '
-                            '${formatTime(shift.endTime)}',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-
                 if (dayAgenda.isNotEmpty) ...[
                   const Padding(
                     padding: EdgeInsets.all(12),
@@ -454,6 +420,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               context,
                               '/taskDetails',
                               arguments: entry['payload'],
+                            );
+                          } else if (entry['type'] == 'shift') {
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (_) =>
+                                  ShiftDetailsSheet(shift: entry['payload']),
                             );
                           } else {
                             showModalBottomSheet(
