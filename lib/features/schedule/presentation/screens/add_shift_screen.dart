@@ -240,13 +240,85 @@ class _AddShiftScreenState extends State<AddShiftScreen> {
       startTime.minute,
     );
 
-    final shiftEnd = DateTime(
+    DateTime shiftEnd = DateTime(
       selectedDate.year,
       selectedDate.month,
       selectedDate.day,
       endTime.hour,
       endTime.minute,
     );
+
+    if (shiftEnd.isBefore(shiftStart)) {
+      shiftEnd = shiftEnd.add(const Duration(days: 1));
+    }
+
+    final shifts = context.read<CalendarController>().shifts;
+
+    Shift? conflictingShift;
+
+    for (final shift in shifts) {
+      if (widget.existingShift?.id == shift.id) {
+        continue;
+      }
+
+      final existingStart = shift.startTime;
+      final existingEnd = shift.endTime;
+
+      if (existingStart == null || existingEnd == null) {
+        continue;
+      }
+
+      debugPrint(
+        'Checking ${shift.shiftType}: '
+        '$existingStart -> $existingEnd',
+      );
+
+      final overlaps =
+          shiftStart.isBefore(existingEnd) && shiftEnd.isAfter(existingStart);
+
+      if (overlaps) {
+        debugPrint('SHIFT CONFLICT: ${shift.shiftType}');
+        conflictingShift = shift;
+        break;
+      }
+    }
+
+    if (conflictingShift != null) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Potential Shift Conflict'),
+          content: Text(
+            'Existing Shift:\n'
+            '${conflictingShift!.shiftType}\n'
+            '${conflictingShift!.startTime!.hour.toString().padLeft(2, '0')}:'
+            '${conflictingShift!.startTime!.minute.toString().padLeft(2, '0')}\n\n'
+            'New Shift:\n'
+            '$selectedShiftType\n'
+            '${startTime.hour.toString().padLeft(2, '0')}:'
+            '${startTime.minute.toString().padLeft(2, '0')}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text('Create Anyway'),
+            ),
+          ],
+        ),
+      );
+
+      if (proceed != true) {
+        return;
+      }
+    }
 
     final newShift = Shift(
       id:

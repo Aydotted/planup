@@ -11,7 +11,17 @@ class ConflictService {
     List items,
   ) {
     for (final item in items) {
-      final itemDateTime = item.dateTime ?? item.dueDate;
+      DateTime? itemDateTime;
+
+      try {
+        itemDateTime = item.dateTime;
+      } catch (_) {
+        itemDateTime = item.dueDate;
+      }
+
+      if (itemDateTime == null) {
+        continue;
+      }
 
       final minutes = itemDateTime.difference(proposedDateTime).inMinutes.abs();
 
@@ -19,7 +29,6 @@ class ConflictService {
         return ConflictResult(hasConflict: true, conflictingItem: item);
       }
     }
-
     return ConflictResult(hasConflict: false);
   }
 }

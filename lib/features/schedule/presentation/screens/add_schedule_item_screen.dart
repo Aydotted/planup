@@ -67,14 +67,18 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
 
     ScheduleItem? conflictingItem;
 
-    final result = ConflictService.checkScheduleConflict(
-      proposedDateTime,
-      scheduleItems,
-    );
+    bool hasConflict = false;
 
-    final hasConflict = result.hasConflict;
+    if (selectedType == 'Subscription') {
+      final result = ConflictService.checkScheduleConflict(
+        proposedDateTime,
+        scheduleItems,
+      );
 
-    conflictingItem = result.conflictingItem;
+      hasConflict = result.hasConflict;
+
+      conflictingItem = result.conflictingItem;
+    }
 
     if (hasConflict) {
       debugPrint('CONFLICT DETECTED');

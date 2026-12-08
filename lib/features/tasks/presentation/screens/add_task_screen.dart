@@ -123,9 +123,36 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       );
 
       if (result.hasConflict) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Potential task conflict detected')),
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: const Text('Potential Task Conflict'),
+            content: Text(
+              'Existing Task:\n'
+              '${result.conflictingItem.title}\n\n'
+              'New Task:\n'
+              '${_titleController.text.trim()}',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context, false);
+                },
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context, true);
+                },
+                child: const Text('Create Anyway'),
+              ),
+            ],
+          ),
         );
+
+        if (proceed != true) {
+          return;
+        }
       }
     }
 

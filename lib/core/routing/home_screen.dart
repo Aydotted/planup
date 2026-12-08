@@ -260,467 +260,480 @@ class _HomeScreenState extends State<HomeScreen>
         child: SafeArea(
           child: FadeTransition(
             opacity: _fadeAnimation,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ------------------------------------------------------------
-                // HEADER
-                // ------------------------------------------------------------
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: 40,
-                    left: 20,
-                    right: 20,
-                    bottom: 10,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: () =>
-                                Navigator.pushNamed(context, '/profile'),
-                            child: const CircleAvatar(
-                              radius: 28,
-                              backgroundColor: Colors.white,
-                              child: Icon(
-                                Icons.person,
-                                color: Colors.indigo,
-                                size: 30,
-                              ),
-                            ),
-                          ),
-
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                _weekdayName(now.weekday),
-                                style: const TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              Text(
-                                '${now.day} ${_monthName(now.month)} ${now.year}',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      const Text(
-                        "Welcome Back 👋",
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                // ------------------------------------------------------------
-                // TODAY'S FOCUS CARD
-                // ------------------------------------------------------------
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: GestureDetector(
-                    onTap: () => _editMotivation(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Today's Focus",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.grey.shade800,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            userMotivation,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey.shade700,
-                            ),
-                          ),
-                        ],
-                      ),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ------------------------------------------------------------
+                  // HEADER
+                  // ------------------------------------------------------------
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: 40,
+                      left: 20,
+                      right: 20,
+                      bottom: 10,
                     ),
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-
-                // ------------------------------------------------------------
-                // NOTIFICATION CARD
-                // ------------------------------------------------------------
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.notifications_active,
-                          color: Colors.red,
-                          size: 26,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            "Reminder: Your chosen shift or subscription expires soon.",
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: Colors.grey.shade800,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            GestureDetector(
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/profile'),
+                              child: const CircleAvatar(
+                                radius: 28,
+                                backgroundColor: Colors.white,
+                                child: Icon(
+                                  Icons.person,
+                                  color: Colors.indigo,
+                                  size: 30,
+                                ),
+                              ),
                             ),
+
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  _weekdayName(now.weekday),
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Text(
+                                  '${now.day} ${_monthName(now.month)} ${now.year}',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        const Text(
+                          "Welcome Back 👋",
+                          style: const TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 32),
+                  const SizedBox(height: 30),
 
-                // ------------------------------------------------------------
-                // WEEKLY SHIFT SECTION
-                // ------------------------------------------------------------
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    'Weekly Timeline',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: hasShifts
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _shiftPreview(
-                                "Mon",
-                                weeklyShift["Mon"]?["abbr"] ?? "",
-                                weeklyShift["Mon"]?["color"] ?? Colors.grey,
-                              ),
-                              _shiftPreview(
-                                "Tue",
-                                weeklyShift["Tue"]?["abbr"] ?? "",
-                                weeklyShift["Tue"]?["color"] ?? Colors.grey,
-                              ),
-                              _shiftPreview(
-                                "Wed",
-                                weeklyShift["Wed"]?["abbr"] ?? "",
-                                weeklyShift["Wed"]?["color"] ?? Colors.grey,
-                              ),
-                              _shiftPreview(
-                                "Thu",
-                                weeklyShift["Thu"]?["abbr"] ?? "",
-                                weeklyShift["Thu"]?["color"] ?? Colors.grey,
-                              ),
-                              _shiftPreview(
-                                "Fri",
-                                weeklyShift["Fri"]?["abbr"] ?? "",
-                                weeklyShift["Fri"]?["color"] ?? Colors.grey,
-                              ),
-                              _shiftPreview(
-                                "Sat",
-                                weeklyShift["Sat"]?["abbr"] ?? "",
-                                weeklyShift["Sat"]?["color"] ?? Colors.grey,
-                              ),
-                              _shiftPreview(
-                                "Sun",
-                                weeklyShift["Sun"]?["abbr"] ?? "",
-                                weeklyShift["Sun"]?["color"] ?? Colors.grey,
-                              ),
-                            ],
-                          )
-                        : Center(
-                            child: Text(
-                              "Your weekly shift overview will appear here once you add your shifts.",
-                              textAlign: TextAlign.center,
+                  // ------------------------------------------------------------
+                  // TODAY'S FOCUS CARD
+                  // ------------------------------------------------------------
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: GestureDetector(
+                      onTap: () => _editMotivation(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Today's Focus",
                               style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              userMotivation,
+                              style: TextStyle(
+                                fontSize: 16,
                                 color: Colors.grey.shade700,
                               ),
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 32),
 
-                if (upcomingEntries.isNotEmpty) ...[
+                  // ------------------------------------------------------------
+                  // NOTIFICATION CARD
+                  // ------------------------------------------------------------
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.upcoming, color: Colors.white),
-
-                        const SizedBox(width: 8),
-
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Upcoming',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-
-                              Text(
-                                'Showing the next 7 days',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.notifications_active,
+                            color: Colors.red,
+                            size: 26,
                           ),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              "Reminder: Your chosen shift or subscription expires soon.",
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: Colors.grey.shade800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, '/upcoming');
-                          },
-                          child: const Text('View All'),
-                        ),
-                      ],
+                  const SizedBox(height: 32),
+
+                  // ------------------------------------------------------------
+                  // WEEKLY SHIFT SECTION
+                  // ------------------------------------------------------------
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      'Weekly Timeline',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
 
                   const SizedBox(height: 12),
 
-                  SizedBox(
-                    height: 115,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: min(upcomingEntries.length, 3),
-                      itemBuilder: (context, index) {
-                        final item = upcomingEntries[index];
-
-                        return GestureDetector(
-                          onTap: () {
-                            final type = item['type'];
-
-                            if (type == 'Task') {
-                              final task = taskProvider.activeTasks.firstWhere(
-                                (t) => t.title == item['title'],
-                              );
-
-                              Navigator.pushNamed(
-                                context,
-                                '/taskDetails',
-                                arguments: task,
-                              );
-
-                              return;
-                            }
-
-                            final scheduleItem = scheduleItems.firstWhere(
-                              (s) => s.id == item['id'],
-                            );
-
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              builder: (_) =>
-                                  ScheduleItemDetailsSheet(item: scheduleItem),
-                            );
-                          },
-                          child: Container(
-                            width: 200,
-                            margin: const EdgeInsets.only(left: 20, right: 10),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.95),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: hasShifts
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Container(
-                                  width: 6,
-                                  decoration: BoxDecoration(
-                                    color: getScheduleItemColor(item['type']),
-                                    borderRadius: BorderRadius.circular(20),
+                                _shiftPreview(
+                                  "Mon",
+                                  weeklyShift["Mon"]?["abbr"] ?? "",
+                                  weeklyShift["Mon"]?["color"] ?? Colors.grey,
+                                ),
+                                _shiftPreview(
+                                  "Tue",
+                                  weeklyShift["Tue"]?["abbr"] ?? "",
+                                  weeklyShift["Tue"]?["color"] ?? Colors.grey,
+                                ),
+                                _shiftPreview(
+                                  "Wed",
+                                  weeklyShift["Wed"]?["abbr"] ?? "",
+                                  weeklyShift["Wed"]?["color"] ?? Colors.grey,
+                                ),
+                                _shiftPreview(
+                                  "Thu",
+                                  weeklyShift["Thu"]?["abbr"] ?? "",
+                                  weeklyShift["Thu"]?["color"] ?? Colors.grey,
+                                ),
+                                _shiftPreview(
+                                  "Fri",
+                                  weeklyShift["Fri"]?["abbr"] ?? "",
+                                  weeklyShift["Fri"]?["color"] ?? Colors.grey,
+                                ),
+                                _shiftPreview(
+                                  "Sat",
+                                  weeklyShift["Sat"]?["abbr"] ?? "",
+                                  weeklyShift["Sat"]?["color"] ?? Colors.grey,
+                                ),
+                                _shiftPreview(
+                                  "Sun",
+                                  weeklyShift["Sun"]?["abbr"] ?? "",
+                                  weeklyShift["Sun"]?["color"] ?? Colors.grey,
+                                ),
+                              ],
+                            )
+                          : Center(
+                              child: Text(
+                                "Your weekly shift overview will appear here once you add your shifts.",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  if (upcomingEntries.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.upcoming, color: Colors.white),
+
+                          const SizedBox(width: 8),
+
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Upcoming',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
 
-                                const SizedBox(width: 12),
-
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            getScheduleItemIcon(item['type']),
-                                            size: 18,
-                                            color: getScheduleItemColor(
-                                              item['type'],
-                                            ),
-                                          ),
-
-                                          const SizedBox(width: 6),
-
-                                          Expanded(
-                                            child: Text(
-                                              item['title'],
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-
-                                      const SizedBox(height: 10),
-
-                                      Text(
-                                        item['type']
-                                            .replaceAll(
-                                              'personalEvent',
-                                              'Personal Event',
-                                            )
-                                            .replaceAll(
-                                              'subscription',
-                                              'Subscription',
-                                            )
-                                            .replaceAll('reminder', 'Reminder')
-                                            .replaceAll('task', 'Task'),
-                                      ),
-
-                                      const Spacer(),
-
-                                      Text(
-                                        '${getFriendlyDate(item['dateTime'])} • '
-                                        '${item['dateTime'].hour.toString().padLeft(2, '0')}:'
-                                        '${item['dateTime'].minute.toString().padLeft(2, '0')}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey.shade700,
-                                        ),
-                                      ),
-                                    ],
+                                Text(
+                                  'Showing the next 7 days',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        );
-                      },
+
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pushNamed(context, '/upcoming');
+                            },
+                            child: const Text('View All'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 20),
-                ],
+                    const SizedBox(height: 12),
 
-                // ------------------------------------------------------------
-                // BOTTOM NAVIGATION
-                // ------------------------------------------------------------
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _navIcon(Icons.dashboard, '/dashboard'),
-                      _navIcon(Icons.calendar_month, '/calendar'),
-                      GestureDetector(
-                        onTap: () {
-                          showModalBottomSheet(
-                            context: context,
-                            builder: (_) => SafeArea(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
+                    SizedBox(
+                      height: 115,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: min(upcomingEntries.length, 3),
+                        itemBuilder: (context, index) {
+                          final item = upcomingEntries[index];
+
+                          return GestureDetector(
+                            onTap: () {
+                              final type = item['type'];
+
+                              if (type == 'Task') {
+                                final task = taskProvider.activeTasks
+                                    .firstWhere(
+                                      (t) => t.title == item['title'],
+                                    );
+
+                                Navigator.pushNamed(
+                                  context,
+                                  '/taskDetails',
+                                  arguments: task,
+                                );
+
+                                return;
+                              }
+
+                              final scheduleItem = scheduleItems.firstWhere(
+                                (s) => s.id == item['id'],
+                              );
+
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                builder: (_) => ScheduleItemDetailsSheet(
+                                  item: scheduleItem,
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 200,
+                              margin: const EdgeInsets.only(
+                                left: 20,
+                                right: 10,
+                              ),
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.95),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Row(
                                 children: [
-                                  ListTile(
-                                    leading: const Icon(Icons.task),
-                                    title: const Text('Task'),
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      Navigator.pushNamed(context, '/addTask');
-                                    },
+                                  Container(
+                                    width: 6,
+                                    decoration: BoxDecoration(
+                                      color: getScheduleItemColor(item['type']),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
                                   ),
-                                  ListTile(
-                                    leading: const Icon(Icons.work),
-                                    title: const Text('Shift'),
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      Navigator.pushNamed(
-                                        context,
-                                        '/addSchedule',
-                                      );
-                                    },
+
+                                  const SizedBox(width: 12),
+
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              getScheduleItemIcon(item['type']),
+                                              size: 18,
+                                              color: getScheduleItemColor(
+                                                item['type'],
+                                              ),
+                                            ),
+
+                                            const SizedBox(width: 6),
+
+                                            Expanded(
+                                              child: Text(
+                                                item['title'],
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                        const SizedBox(height: 10),
+
+                                        Text(
+                                          item['type']
+                                              .replaceAll(
+                                                'personalEvent',
+                                                'Personal Event',
+                                              )
+                                              .replaceAll(
+                                                'subscription',
+                                                'Subscription',
+                                              )
+                                              .replaceAll(
+                                                'reminder',
+                                                'Reminder',
+                                              )
+                                              .replaceAll('task', 'Task'),
+                                        ),
+
+                                        const Spacer(),
+
+                                        Text(
+                                          '${getFriendlyDate(item['dateTime'])} • '
+                                          '${item['dateTime'].hour.toString().padLeft(2, '0')}:'
+                                          '${item['dateTime'].minute.toString().padLeft(2, '0')}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.grey.shade700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           );
                         },
-                        child: const Icon(
-                          Icons.add_box,
-                          color: Colors.white,
-                          size: 28,
-                        ),
                       ),
-                      _navIcon(Icons.list, '/smartLists'),
-                      _navIcon(Icons.local_fire_department, '/habits'),
-                      _navIcon(Icons.settings, '/settings'),
-                    ],
+                    ),
+
+                    const SizedBox(height: 20),
+                  ],
+
+                  // ------------------------------------------------------------
+                  // BOTTOM NAVIGATION
+                  // ------------------------------------------------------------
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _navIcon(Icons.dashboard, '/dashboard'),
+                        _navIcon(Icons.calendar_month, '/calendar'),
+                        GestureDetector(
+                          onTap: () {
+                            showModalBottomSheet(
+                              context: context,
+                              builder: (_) => SafeArea(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ListTile(
+                                      leading: const Icon(Icons.task),
+                                      title: const Text('Task'),
+                                      onTap: () {
+                                        Navigator.pop(context);
+                                        Navigator.pushNamed(
+                                          context,
+                                          '/addTask',
+                                        );
+                                      },
+                                    ),
+                                    ListTile(
+                                      leading: const Icon(Icons.work),
+                                      title: const Text('Shift'),
+                                      onTap: () {
+                                        Navigator.pop(context);
+                                        Navigator.pushNamed(
+                                          context,
+                                          '/addSchedule',
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                          child: const Icon(
+                            Icons.add_box,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                        _navIcon(Icons.list, '/smartLists'),
+                        _navIcon(Icons.local_fire_department, '/habits'),
+                        _navIcon(Icons.settings, '/settings'),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
