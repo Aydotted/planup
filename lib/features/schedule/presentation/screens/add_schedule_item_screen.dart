@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 
 import 'schedule_items_screen.dart';
 import '../controllers/schedule_item_controller.dart';
@@ -24,6 +25,10 @@ class AddScheduleItemScreen extends StatefulWidget {
 }
 
 class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
+  final TextEditingController providerController = TextEditingController();
+
+  final TextEditingController costController = TextEditingController();
+
   final TextEditingController titleController = TextEditingController();
 
   final TextEditingController notesController = TextEditingController();
@@ -69,7 +74,7 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
 
     bool hasConflict = false;
 
-    if (selectedType == 'Subscription') {
+    if (widget.existingItem == null && selectedType != 'Subscription') {
       final result = ConflictService.checkScheduleConflict(
         proposedDateTime,
         scheduleItems,
@@ -122,10 +127,18 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
       }
     }
 
+    String? recurrenceSeriesId = widget.existingItem?.recurrenceSeriesId;
+
+    if (recurrenceSeriesId == null && recurring) {
+      recurrenceSeriesId = DateTime.now().millisecondsSinceEpoch.toString();
+    }
+
     final item = ScheduleItem(
       recurring: recurring,
 
       recurrenceType: recurrenceType,
+
+      recurrenceSeriesId: recurrenceSeriesId,
 
       notificationsEnabled: notificationsEnabled,
 
@@ -153,7 +166,42 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
     );
 
     if (widget.existingItem != null) {
-      await context.read<ScheduleItemController>().updateItem(item);
+      bool updateEntireSeries = false;
+
+      if (widget.existingItem!.recurring == true &&
+          widget.existingItem!.recurrenceSeriesId != null) {
+        updateEntireSeries =
+            await showDialog<bool>(
+              context: context,
+              builder: (_) => AlertDialog(
+                title: const Text('Update Recurring Item'),
+                content: const Text(
+                  'Would you like to update only this item or the entire series?',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context, false);
+                    },
+                    child: const Text('This Item Only'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context, true);
+                    },
+                    child: const Text('Entire Series'),
+                  ),
+                ],
+              ),
+            ) ??
+            false;
+      }
+
+      if (updateEntireSeries) {
+        await context.read<ScheduleItemController>().updateSeries(item);
+      } else {
+        await context.read<ScheduleItemController>().updateItem(item);
+      }
 
       ErrorLogger.logCustom(
         'Schedule item updated',
@@ -331,6 +379,31 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
             ],
 
             if (selectedType == 'Subscription') ...[
+              TextField(
+                controller: providerController,
+                decoration: const InputDecoration(
+                  labelText: 'Provider',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              TextField(
+                controller: costController,
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                ],
+                decoration: const InputDecoration(
+                  labelText: 'Cost (Optional)',
+                  prefixText: '£ ',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
               DropdownButtonFormField<String>(
                 decoration: const InputDecoration(
                   labelText: 'Renewal Frequency',
@@ -360,7 +433,9 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
             const SizedBox(height: 20),
 
             ListTile(
-              title: const Text('Date'),
+              title: Text(
+                selectedType == 'Subscription' ? 'Renewal Date' : 'Date',
+              ),
               subtitle: Text(
                 '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
               ),
@@ -382,7 +457,9 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
             ),
 
             ListTile(
-              title: const Text('Time'),
+              title: Text(
+                selectedType == 'Subscription' ? 'Renewal Time' : 'Time',
+              ),
               subtitle: Text(selectedTime.format(context)),
               trailing: const Icon(Icons.access_time),
               onTap: () async {
@@ -401,34 +478,35 @@ class _AddScheduleItemScreenState extends State<AddScheduleItemScreen> {
 
             const SizedBox(height: 24),
 
-            SwitchListTile(
-              title: const Text('Enable Notifications'),
-              value: notificationsEnabled,
-              onChanged: (value) {
-                setState(() {
-                  notificationsEnabled = value;
-                });
-              },
-            ),
+            if (selectedType != 'Subscription') ...[
+              SwitchListTile(
+                title: const Text('Enable Notifications'),
+                value: notificationsEnabled,
+                onChanged: (value) {
+                  setState(() {
+                    notificationsEnabled = value;
+                  });
+                },
+              ),
 
-            DropdownButtonFormField<int>(
-              initialValue: reminderMinutesBefore,
-              decoration: const InputDecoration(labelText: 'Reminder Before'),
-              items: const [
-                DropdownMenuItem(value: 15, child: Text('15 minutes')),
-                DropdownMenuItem(value: 30, child: Text('30 minutes')),
-                DropdownMenuItem(value: 60, child: Text('1 hour')),
-                DropdownMenuItem(value: 90, child: Text('1 hour 30 minutes')),
-                DropdownMenuItem(value: 120, child: Text('2 hours')),
-              ],
-              onChanged: (value) {
-                if (value == null) return;
-
-                setState(() {
-                  reminderMinutesBefore = value;
-                });
-              },
-            ),
+              DropdownButtonFormField<int>(
+                initialValue: reminderMinutesBefore,
+                decoration: const InputDecoration(labelText: 'Reminder Before'),
+                items: const [
+                  DropdownMenuItem(value: 15, child: Text('15 minutes')),
+                  DropdownMenuItem(value: 30, child: Text('30 minutes')),
+                  DropdownMenuItem(value: 60, child: Text('1 hour')),
+                  DropdownMenuItem(value: 90, child: Text('1 hour 30 minutes')),
+                  DropdownMenuItem(value: 120, child: Text('2 hours')),
+                ],
+                onChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    reminderMinutesBefore = value;
+                  });
+                },
+              ),
+            ],
 
             SizedBox(
               width: double.infinity,

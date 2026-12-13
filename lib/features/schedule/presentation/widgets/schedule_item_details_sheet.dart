@@ -40,6 +40,88 @@ class ScheduleItemDetailsSheet extends StatelessWidget {
 
             const SizedBox(height: 20),
 
+            if (item.recurring == true && item.recurrenceSeriesId != null)
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Delete Entire Series?'),
+                        content: const Text(
+                          'This will permanently delete all recurring items in this series.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(context, false);
+                            },
+                            child: const Text('Cancel'),
+                          ),
+                          ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(context, true);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                            ),
+                            child: const Text('Delete Series'),
+                          ),
+                        ],
+                      ),
+                    );
+
+                    if (confirm != true) {
+                      return;
+                    }
+
+                    await context.read<ScheduleItemController>().deleteSeries(
+                      item.recurrenceSeriesId!,
+                    );
+
+                    if (!context.mounted) return;
+
+                    Navigator.pop(context);
+                  },
+
+                  icon: const Icon(Icons.delete_sweep),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                  ),
+                  label: const Text('Delete Entire Series'),
+                ),
+              ),
+
+            if (item.recurring == true && item.recurrenceSeriesId != null)
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    final navigator = Navigator.of(
+                      context,
+                      rootNavigator: true,
+                    );
+
+                    navigator.pop();
+
+                    await Future.delayed(const Duration(milliseconds: 100));
+
+                    await navigator.push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            AddScheduleItemScreen(existingItem: item),
+                      ),
+                    );
+                  },
+
+                  icon: const Icon(Icons.edit_calendar),
+                  label: const Text('Edit Entire Series'),
+                ),
+              ),
+
+            const SizedBox(height: 12),
+
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(

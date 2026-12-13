@@ -141,6 +141,7 @@ class _HomeScreenState extends State<HomeScreen>
         'type': item.type.name,
         'icon': getScheduleItemIcon(item.type.name),
         'color': getScheduleItemColor(item.type.name),
+        'recurrence': item.recurrenceType,
       });
     }
 
@@ -490,7 +491,7 @@ class _HomeScreenState extends State<HomeScreen>
 
                   const SizedBox(height: 20),
 
-                  if (upcomingEntries.isNotEmpty) ...[
+                  ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Row(
@@ -536,138 +537,174 @@ class _HomeScreenState extends State<HomeScreen>
 
                     const SizedBox(height: 12),
 
-                    SizedBox(
-                      height: 115,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: min(upcomingEntries.length, 3),
-                        itemBuilder: (context, index) {
-                          final item = upcomingEntries[index];
+                    if (upcomingEntries.isEmpty)
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 20),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.95),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '📅 Nothing Scheduled',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Your upcoming tasks, reminders, subscriptions and events will appear here.',
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      SizedBox(
+                        height: 115,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: min(upcomingEntries.length, 3),
+                          itemBuilder: (context, index) {
+                            final item = upcomingEntries[index];
 
-                          return GestureDetector(
-                            onTap: () {
-                              final type = item['type'];
+                            return GestureDetector(
+                              onTap: () {
+                                final type = item['type'];
 
-                              if (type == 'Task') {
-                                final task = taskProvider.activeTasks
-                                    .firstWhere(
-                                      (t) => t.title == item['title'],
-                                    );
+                                if (type == 'Task') {
+                                  final task = taskProvider.activeTasks
+                                      .firstWhere(
+                                        (t) => t.title == item['title'],
+                                      );
 
-                                Navigator.pushNamed(
-                                  context,
-                                  '/taskDetails',
-                                  arguments: task,
+                                  Navigator.pushNamed(
+                                    context,
+                                    '/taskDetails',
+                                    arguments: task,
+                                  );
+
+                                  return;
+                                }
+
+                                final scheduleItem = scheduleItems.firstWhere(
+                                  (s) => s.id == item['id'],
                                 );
 
-                                return;
-                              }
-
-                              final scheduleItem = scheduleItems.firstWhere(
-                                (s) => s.id == item['id'],
-                              );
-
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                builder: (_) => ScheduleItemDetailsSheet(
-                                  item: scheduleItem,
-                                ),
-                              );
-                            },
-                            child: Container(
-                              width: 200,
-                              margin: const EdgeInsets.only(
-                                left: 20,
-                                right: 10,
-                              ),
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.95),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 6,
-                                    decoration: BoxDecoration(
-                                      color: getScheduleItemColor(item['type']),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  builder: (_) => ScheduleItemDetailsSheet(
+                                    item: scheduleItem,
                                   ),
+                                );
+                              },
+                              child: Container(
+                                width: 200,
+                                margin: const EdgeInsets.only(
+                                  left: 20,
+                                  right: 10,
+                                ),
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.95),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 6,
+                                      decoration: BoxDecoration(
+                                        color: getScheduleItemColor(
+                                          item['type'],
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                    ),
 
-                                  const SizedBox(width: 12),
+                                    const SizedBox(width: 12),
 
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Icon(
-                                              getScheduleItemIcon(item['type']),
-                                              size: 18,
-                                              color: getScheduleItemColor(
-                                                item['type'],
-                                              ),
-                                            ),
-
-                                            const SizedBox(width: 6),
-
-                                            Expanded(
-                                              child: Text(
-                                                item['title'],
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.bold,
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                getScheduleItemIcon(
+                                                  item['type'],
+                                                ),
+                                                size: 18,
+                                                color: getScheduleItemColor(
+                                                  item['type'],
                                                 ),
                                               ),
-                                            ),
-                                          ],
-                                        ),
 
-                                        const SizedBox(height: 10),
+                                              const SizedBox(width: 6),
 
-                                        Text(
-                                          item['type']
-                                              .replaceAll(
-                                                'personalEvent',
-                                                'Personal Event',
-                                              )
-                                              .replaceAll(
-                                                'subscription',
-                                                'Subscription',
-                                              )
-                                              .replaceAll(
-                                                'reminder',
-                                                'Reminder',
-                                              )
-                                              .replaceAll('task', 'Task'),
-                                        ),
-
-                                        const Spacer(),
-
-                                        Text(
-                                          '${getFriendlyDate(item['dateTime'])} • '
-                                          '${item['dateTime'].hour.toString().padLeft(2, '0')}:'
-                                          '${item['dateTime'].minute.toString().padLeft(2, '0')}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey.shade700,
+                                              Expanded(
+                                                child: Text(
+                                                  item['title'],
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                      ],
+
+                                          const SizedBox(height: 10),
+
+                                          Text(
+                                            item['type']
+                                                    .replaceAll(
+                                                      'personalEvent',
+                                                      'Personal Event',
+                                                    )
+                                                    .replaceAll(
+                                                      'subscription',
+                                                      'Subscription',
+                                                    )
+                                                    .replaceAll(
+                                                      'reminder',
+                                                      'Reminder',
+                                                    )
+                                                    .replaceAll(
+                                                      'task',
+                                                      'Task',
+                                                    ) +
+                                                ((item['recurrence'] != null &&
+                                                        item['recurrence'] !=
+                                                            'none')
+                                                    ? ' • ↻ ${item['recurrence']}'
+                                                    : ''),
+                                          ),
+
+                                          const Spacer(),
+
+                                          Text(
+                                            '${getFriendlyDate(item['dateTime'])} • '
+                                            '${item['dateTime'].hour.toString().padLeft(2, '0')}:'
+                                            '${item['dateTime'].minute.toString().padLeft(2, '0')}',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey.shade700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
 
                     const SizedBox(height: 20),
                   ],

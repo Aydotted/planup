@@ -11,12 +11,14 @@ class UpcomingEntry {
   final DateTime dateTime;
   final IconData icon;
   final String type;
+  final String? recurrence;
 
   UpcomingEntry({
     required this.title,
     required this.dateTime,
     required this.icon,
     required this.type,
+    this.recurrence,
   });
 }
 
@@ -46,6 +48,7 @@ class UpcomingScreen extends StatelessWidget {
             ScheduleItemType.task => Icons.task,
           },
           type: item.type.name,
+          recurrence: item.recurrenceType,
         ),
       );
     }
@@ -93,7 +96,9 @@ class UpcomingScreen extends StatelessWidget {
                     title: Text(entry.title),
 
                     subtitle: Text(
-                      '${entry.type} • '
+                      '${entry.type}'
+                      '${entry.recurrence != null && entry.recurrence != 'none' ? ' • ↻ ${entry.recurrence}' : ''}'
+                      ' • '
                       '${entry.dateTime.day}/${entry.dateTime.month}/${entry.dateTime.year} • '
                       '${entry.dateTime.hour.toString().padLeft(2, '0')}:'
                       '${entry.dateTime.minute.toString().padLeft(2, '0')}',

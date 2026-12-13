@@ -226,6 +226,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         'dateTime': item.dateTime,
         'type': item.type.name,
         'icon': getScheduleItemIcon(item.type),
+        'recurrence': item.recurrenceType,
         'payload': item,
       });
     }
@@ -411,7 +412,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           '${(entry['dateTime'] as DateTime).hour.toString().padLeft(2, '0')}:'
                           '${(entry['dateTime'] as DateTime).minute.toString().padLeft(2, '0')}'
                           ' • '
-                          '${entry['type']}',
+                          '${entry['type']}'
+                          '${entry['recurrence'] != null && entry['recurrence'] != 'none' ? ' • ↻ ${entry['recurrence']}' : ''}',
                         ),
 
                         onTap: () {
